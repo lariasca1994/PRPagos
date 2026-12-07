@@ -1,4 +1,4 @@
-# Resúmenes por correo: cada día a las 08:00 (hora de Colombia, 13:00 UTC)
+# Resúmenes por correo: cada día a las 11:30 (hora de Colombia, 16:30 UTC)
 # llama a la tarea de la web, que decide si hoy toca el resumen semanal
 # (viernes) o el general (día 29; en febrero, el último día). Si no toca
 # ninguno, no envía nada. Un resumen ya enviado no se repite aunque la tarea
@@ -13,7 +13,7 @@ name: Resúmenes por correo
 
 on:
   schedule:
-    - cron: '0 13 * * *'
+    - cron: '30 16 * * *' # 11:30 Bogotá
   workflow_dispatch:
     inputs:
       forzar:
