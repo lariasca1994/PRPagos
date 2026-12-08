@@ -1,6 +1,6 @@
 """
 Tareas programadas. GitHub Actions (.github/workflows/resumenes.yml) llama a
-POST /tareas/resumenes cada día a las 08:00 (hora de Colombia) con el token
+POST /tareas/resumenes cada día a las 11:30 (hora de Colombia) con el token
 TAREAS_TOKEN; la app decide si hoy toca el resumen semanal (viernes) o el
 general (día 29; en febrero, el último día). Sin costo: Actions es gratis
 en repositorios públicos y Brevo, en su plan gratuito.
