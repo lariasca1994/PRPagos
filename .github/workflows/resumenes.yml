@@ -12,8 +12,7 @@
 name: Resúmenes por correo
 
 on:
-  schedule:
-    - cron: '30 16 * * *' # 11:30 Bogotá
+  # Lo lanza el orquestador de horarios (Cloud Scheduler) a las 11:30, hora de Bogotá.
   workflow_dispatch:
     inputs:
       forzar:
