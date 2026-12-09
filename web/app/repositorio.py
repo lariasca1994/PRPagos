@@ -347,8 +347,8 @@ def eliminar_usuario(usuario_id: int) -> tuple[bool, str]:
 # Las consultas vienen de compartido/consultas/ (las mismas del escritorio).
 
 
-def _registro(fila, con_dueno: bool = False) -> dict:
-    datos = {
+def _registro(fila) -> dict:
+    return {
         "id_pago": fila[0],
         "tipo": fila[1],
         "monto": float(fila[2]),
@@ -357,20 +357,14 @@ def _registro(fila, con_dueno: bool = False) -> dict:
         "categoria_id": fila[5],
         "categoria": fila[6],
     }
-    if con_dueno:
-        datos["usuario"], datos["nombre"] = fila[7], fila[8]
-    return datos
 
 
-def buscar_registros(usuario_id: int | None, filtros: dict) -> list[dict]:
-    """usuario_id None = todos los usuarios (admin), con el dueño de cada uno."""
+def buscar_registros(usuario_id: int, filtros: dict) -> list[dict]:
+    """Solo los registros de la cuenta indicada."""
     params = {k: filtros.get(k) for k in ("tipo", "fecha_desde", "fecha_hasta", "concepto", "monto_min", "monto_max",
                                       "categoria")}
     with obtener_conexion() as conn:
         cur = conn.cursor()
-        if usuario_id is None:
-            cur.execute(consulta("registros_todos"), params)
-            return [_registro(f, con_dueno=True) for f in cur]
         cur.execute(consulta("registros"), {**params, "usuario_id": usuario_id})
         return [_registro(f) for f in cur]
 
@@ -382,24 +376,13 @@ _SELECT_UNO = (
 )
 
 
-def obtener_registro(id_pago: int, usuario_id: int | None) -> dict | None:
-    """El registro si es del usuario; con usuario_id None (admin), de cualquiera."""
+def obtener_registro(id_pago: int, usuario_id: int) -> dict | None:
+    """El registro solo si es de la cuenta indicada."""
     with obtener_conexion() as conn:
         cur = conn.cursor()
-        if usuario_id is None:
-            cur.execute(_SELECT_UNO, id_pago=id_pago)
-        else:
-            cur.execute(_SELECT_UNO + " AND p.usuario_id = :usuario_id", id_pago=id_pago, usuario_id=usuario_id)
+        cur.execute(_SELECT_UNO + " AND p.usuario_id = :usuario_id", id_pago=id_pago, usuario_id=usuario_id)
         fila = cur.fetchone()
         return _registro(fila) if fila else None
-
-
-def dueno_registro(id_pago: int) -> int | None:
-    with obtener_conexion() as conn:
-        cur = conn.cursor()
-        cur.execute("SELECT usuario_id FROM TBPagos WHERE id_pago = :id", id=id_pago)
-        fila = cur.fetchone()
-        return fila[0] if fila else None
 
 
 def insertar_registro(tipo: str, monto: float, fecha: date, concepto: str,
@@ -419,39 +402,19 @@ def actualizar_registro(id_pago: int, tipo: str, monto: float, fecha: date, conc
         return int(v_filas.getvalue() or 0)
 
 
-def actualizar_registro_admin(id_pago: int, tipo: str, monto: float, fecha: date, concepto: str,
-                              categoria_id: int | None, admin_id: int) -> bool:
-    """El admin edita el registro de cualquiera; la auditoría queda a su nombre."""
+def eliminar_pago(id_pago: int, admin_id: int) -> bool:
+    """Solo el admin, y solo sus propios registros. La eliminación queda en la auditoría."""
     with obtener_conexion() as conn:
         cur = conn.cursor()
-        cur.execute(
-            "UPDATE TBPagos SET tipo = :tipo, monto = :monto, fecha = :fecha, concepto = :concepto, "
-            "categoria_id = :categoria_id WHERE id_pago = :id_pago",
-            tipo=tipo, monto=monto, fecha=fecha, concepto=concepto, categoria_id=categoria_id, id_pago=id_pago,
-        )
+        cur.execute("DELETE FROM TBPagos WHERE id_pago = :id_pago AND usuario_id = :admin_id",
+                    id_pago=id_pago, admin_id=admin_id)
         afectadas = cur.rowcount
         if afectadas:
             cur.execute(
                 "INSERT INTO TBAuditoria (id, usuario_id, id_pago, accion, detalle) "
-                "VALUES (tbauditoria_sequence.NEXTVAL, :admin_id, :id_pago, 'ACTUALIZAR (admin)', :detalle)",
+                "VALUES (tbauditoria_sequence.NEXTVAL, :admin_id, :id_pago, 'ELIMINAR (admin)', 'Pago eliminado')",
                 admin_id=admin_id, id_pago=id_pago,
-                detalle=f"{tipo} {monto}, Concepto: {concepto[:120]}",
             )
-        conn.commit()
-        return afectadas == 1
-
-
-def eliminar_pago(id_pago: int, admin_id: int) -> bool:
-    """Solo el admin. Se deja el registro de la eliminación en la auditoría."""
-    with obtener_conexion() as conn:
-        cur = conn.cursor()
-        cur.execute(
-            "INSERT INTO TBAuditoria (id, usuario_id, id_pago, accion, detalle) "
-            "VALUES (tbauditoria_sequence.NEXTVAL, :admin_id, :id_pago, 'ELIMINAR (admin)', 'Pago eliminado')",
-            admin_id=admin_id, id_pago=id_pago,
-        )
-        cur.execute("DELETE FROM TBPagos WHERE id_pago = :id_pago", id_pago=id_pago)
-        afectadas = cur.rowcount
         conn.commit()
         return afectadas == 1
 

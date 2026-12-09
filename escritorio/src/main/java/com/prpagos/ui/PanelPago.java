@@ -36,7 +36,6 @@ class PanelPago extends JPanel {
 
     private static final String NOTA_USUARIO = "Solo puedes modificar registros que te pertenecen; si el registro "
             + "fue creado por otro usuario, el sistema rechaza el cambio.";
-    private static final String NOTA_ADMIN = "Como admin puedes modificar el registro de cualquier usuario.";
 
     /** Opción del combo de categorías (null = "Sin categoría"). */
     private record OpcionCategoria(Long id, String texto, String tipo) {
@@ -49,7 +48,6 @@ class PanelPago extends JPanel {
     private final VentanaPrincipal ventana;
     private final boolean edicion;
     private final JLabel titulo;
-    private final JTextArea gestionando = Ui.suave("Gestionando como admin.");
     private final JTextArea nota = Ui.suave(NOTA_USUARIO);
     private final JToggleButton gasto = new JToggleButton("Gasto");
     private final JToggleButton ingreso = new JToggleButton("Ingreso");
@@ -81,14 +79,12 @@ class PanelPago extends JPanel {
         JButton guardar = Ui.primario(edicion ? "Guardar cambios" : "Guardar", e -> guardar());
         guardar.setMaximumSize(new Dimension(Integer.MAX_VALUE, 44));
         concepto.addActionListener(e -> guardar());
-        gestionando.setFont(gestionando.getFont().deriveFont(12f));
-        gestionando.setVisible(false);
         nota.setFont(nota.getFont().deriveFont(12f));
         categoria.setAlignmentX(LEFT_ALIGNMENT);
         categoria.setMaximumSize(new Dimension(Integer.MAX_VALUE, 40));
 
         for (Component c : new Component[] {
-            titulo, Ui.espacio(6), gestionando, Ui.espacio(6), aviso,
+            titulo, Ui.espacio(12), aviso,
             Ui.etiqueta("Tipo"), selectorTipo(),
             Ui.etiqueta("Monto"), monto,
             Ui.etiqueta("Fecha"), fecha,
@@ -205,10 +201,8 @@ class PanelPago extends JPanel {
 
     void cargar(Pago pago) {
         actual = pago;
-        boolean admin = ventana.sesion().admin();
         titulo.setText("Modificar registro #" + pago.idPago());
-        gestionando.setVisible(admin);
-        nota.setText(admin ? NOTA_ADMIN : NOTA_USUARIO);
+        nota.setText(NOTA_USUARIO);
         (pago.esIngreso() ? ingreso : gasto).setSelected(true);
         pintarTipo();
         double valor = pago.monto();

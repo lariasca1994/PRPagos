@@ -38,7 +38,7 @@ import com.prpagos.datos.Pago;
  * "Consultar registros": misma pantalla que registros_lista.html de la web
  * (filtros, totales, tabla con "Modificar" y exportar a CSV). Los filtros se
  * envían tal cual a la API: el servidor los interpreta, calcula los totales y
- * arma el CSV, igual que para la web. El admin ve los registros de todos.
+ * arma el CSV, igual que para la web. Cada cuenta ve solo sus registros; el admin además puede eliminarlos.
  */
 class PanelConsulta extends JPanel {
 
@@ -58,7 +58,6 @@ class PanelConsulta extends JPanel {
     private String categoriaElegida = "";
     private boolean llenandoCategorias;
     private final JLabel total = new JLabel();
-    private final JLabel notaAdmin = new JLabel("Viendo los registros de todos los usuarios");
     private final Ui.Aviso aviso = new Ui.Aviso();
     private final DefaultTableModel modelo = new DefaultTableModel() {
         @Override
@@ -85,11 +84,8 @@ class PanelConsulta extends JPanel {
         JPanel cabecera = new JPanel(new BorderLayout(16, 0));
         cabecera.setOpaque(false);
         cabecera.add(Ui.titulo("Consultar registros", 26f), BorderLayout.WEST);
-        notaAdmin.setFont(notaAdmin.getFont().deriveFont(12f));
-        Tema.alCambiar(() -> notaAdmin.setForeground(Tema.c().textoSuave()));
         JPanel centro = new JPanel(new java.awt.GridBagLayout());
         centro.setOpaque(false);
-        centro.add(notaAdmin);
         cabecera.add(centro, BorderLayout.CENTER);
         cabecera.add(Ui.primario("Nuevo registro", e -> ventana.ir(VentanaPrincipal.NUEVO)), BorderLayout.EAST);
         cabecera.setAlignmentX(LEFT_ALIGNMENT);
@@ -297,24 +293,24 @@ class PanelConsulta extends JPanel {
     }
 
     private void mostrar(JsonObject respuesta) {
-        boolean admin = Json.logico(respuesta, "admin");
+        // El botón Eliminar depende del rol de la sesión; los registros son siempre los propios.
+        boolean admin = ventana.sesion().admin();
         JsonObject tipos = Json.objeto(respuesta, "tipos");
         List<Pago> resultado = new ArrayList<>();
         for (JsonObject r : Json.lista(respuesta, "registros")) {
             resultado.add(Pago.de(r, tipos));
         }
         pagos = resultado;
-        notaAdmin.setVisible(admin);
         llenarCategorias(Json.lista(respuesta, "categorias"));
         modelo.setRowCount(0);
         modelo.setColumnIdentifiers(admin
-                ? new Object[] {"ID", "Usuario", "Tipo", "Monto", "Fecha", "Categoría", "Concepto", "", ""}
+                ? new Object[] {"ID", "Tipo", "Monto", "Fecha", "Categoría", "Concepto", "", ""}
                 : new Object[] {"ID", "Tipo", "Monto", "Fecha", "Categoría", "Concepto", ""});
         for (Pago p : resultado) {
             String monto = moneda(p.monto());
             if (admin) {
-                modelo.addRow(new Object[] {p.idPago(), p.duenoNombre() + " (" + p.duenoCorreo() + ")", p.tipoTexto(),
-                    monto, fecha(p.fecha()), p.categoria(), p.concepto(), MODIFICAR, ELIMINAR});
+                modelo.addRow(new Object[] {p.idPago(), p.tipoTexto(), monto, fecha(p.fecha()), p.categoria(),
+                    p.concepto(), MODIFICAR, ELIMINAR});
             } else {
                 modelo.addRow(new Object[] {p.idPago(), p.tipoTexto(), monto, fecha(p.fecha()), p.categoria(),
                     p.concepto(), MODIFICAR});

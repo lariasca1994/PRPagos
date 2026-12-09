@@ -37,7 +37,7 @@ def listar_registros(request: Request, usuario: UsuarioActual = Depends(exigir_l
                      categoria: str | None = None):
     filtros = servicio.parsear_filtros(tipo, concepto, monto_min, monto_max, fecha_desde, fecha_hasta,
                                        categoria)
-    resultado = servicio.consultar(usuario.usuario_id, usuario.es_admin, filtros)
+    resultado = servicio.consultar(usuario.usuario_id, filtros)
     return templates.TemplateResponse(request, "registros_lista.html", {
         "request": request, "usuario": usuario, "tipos": servicio.TIPOS, **resultado,
         "filtros": {"tipo": filtros["tipo"] or "", "concepto": concepto or "", "monto_min": monto_min or "",
@@ -54,12 +54,12 @@ def exportar_csv(usuario: UsuarioActual = Depends(exigir_login), tipo: str | Non
                  categoria: str | None = None):
     filtros = servicio.parsear_filtros(tipo, concepto, monto_min, monto_max, fecha_desde, fecha_hasta,
                                        categoria)
-    return Response(servicio.csv_texto(usuario.usuario_id, usuario.es_admin, filtros), media_type="text/csv",
+    return Response(servicio.csv_texto(usuario.usuario_id, filtros), media_type="text/csv",
                     headers={"Content-Disposition": "attachment; filename=registros.csv"})
 
 
 def _formulario(request: Request, usuario: UsuarioActual, plantilla: str, id_pago: int | None = None):
-    datos = servicio.formulario(usuario.usuario_id, usuario.es_admin, id_pago)
+    datos = servicio.formulario(usuario.usuario_id, id_pago)
     return templates.TemplateResponse(request, plantilla, {"request": request, "usuario": usuario, **datos,
                                                   "error": request.query_params.get("error")})
 
@@ -93,7 +93,7 @@ def procesar_editar_registro(id_pago: int, tipo: str = Form(...), monto: str = F
                              categoria_id: str = Form(""), concepto: str = Form(...),
                              usuario: UsuarioActual = Depends(exigir_login)):
     try:
-        mensaje = servicio.actualizar(usuario.usuario_id, usuario.es_admin, id_pago, tipo, monto, fecha,
+        mensaje = servicio.actualizar(usuario.usuario_id, id_pago, tipo, monto, fecha,
                                       categoria_id, concepto)
     except ErrorServicio as e:
         if e.mensaje.startswith("No se pudo modificar"):

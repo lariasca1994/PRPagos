@@ -35,7 +35,8 @@ herramientas de analítica o seguimiento.
 
 Con nadie. Los datos no se venden, no se ceden ni se usan para publicidad. Los proveedores de
 infraestructura mencionados (base de datos, alojamiento de la web y envío de correos) solo los
-procesan para prestar el servicio. Cada persona ve únicamente sus propios registros.
+procesan para prestar el servicio. Cada persona ve únicamente sus propios registros, y quien
+administra la plataforma tampoco puede ver ni modificar los de otras cuentas.
 
 ## 4. Cuánto tiempo se guardan
 

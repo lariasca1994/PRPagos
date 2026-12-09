@@ -45,43 +45,34 @@ def parsear_filtros(tipo=None, concepto=None, monto_min=None, monto_max=None, fe
     }
 
 
-def consultar(usuario_id: int, es_admin: bool, filtros: dict) -> dict:
-    """Registros visibles para la cuenta (el admin ve todos) y sus totales."""
-    registros = repositorio.buscar_registros(None if es_admin else usuario_id, filtros)
+def consultar(usuario_id: int, filtros: dict) -> dict:
+    """Registros de la cuenta y sus totales. Cada cuenta, también la de un admin, ve solo los
+    suyos: el rol admin gestiona cuentas, no los datos financieros de otros usuarios."""
+    registros = repositorio.buscar_registros(usuario_id, filtros)
     ingresos = sum(r["monto"] for r in registros if r["tipo"] == "INGRESO")
     gastos = sum(r["monto"] for r in registros if r["tipo"] == "GASTO")
     return {"registros": registros, "ingresos": ingresos, "gastos": gastos, "balance": ingresos - gastos,
             "categorias": repositorio.categorias(usuario_id)}
 
 
-def csv_texto(usuario_id: int, es_admin: bool, filtros: dict) -> str:
-    registros = consultar(usuario_id, es_admin, filtros)["registros"]
+def csv_texto(usuario_id: int, filtros: dict) -> str:
+    registros = consultar(usuario_id, filtros)["registros"]
     buffer = io.StringIO()
     escritor = csv.writer(buffer)
-    if es_admin:
-        escritor.writerow(["ID", "Usuario", "Nombre", "Tipo", "Monto", "Fecha", "Categoría", "Concepto"])
-        for r in registros:
-            escritor.writerow([r["id_pago"], r["usuario"], r["nombre"], TIPOS[r["tipo"]], r["monto"],
-                               r["fecha"], r["categoria"], r["concepto"]])
-    else:
-        escritor.writerow(["ID", "Tipo", "Monto", "Fecha", "Categoría", "Concepto"])
-        for r in registros:
-            escritor.writerow([r["id_pago"], TIPOS[r["tipo"]], r["monto"], r["fecha"], r["categoria"],
-                               r["concepto"]])
+    escritor.writerow(["ID", "Tipo", "Monto", "Fecha", "Categoría", "Concepto"])
+    for r in registros:
+        escritor.writerow([r["id_pago"], TIPOS[r["tipo"]], r["monto"], r["fecha"], r["categoria"], r["concepto"]])
     return buffer.getvalue()
 
 
-def formulario(usuario_id: int, es_admin: bool, id_pago: int | None = None) -> dict:
-    """Datos para Nuevo / Modificar registro: categorías del dueño y el registro."""
+def formulario(usuario_id: int, id_pago: int | None = None) -> dict:
+    """Datos para Nuevo / Modificar registro: categorías de la cuenta y el registro."""
     registro = None
-    dueno = usuario_id
     if id_pago is not None:
-        registro = repositorio.obtener_registro(id_pago, None if es_admin else usuario_id)
+        registro = repositorio.obtener_registro(id_pago, usuario_id)
         if registro is None:
             raise ErrorServicio("No se pudo modificar: este registro no te pertenece.")
-        if es_admin:
-            dueno = repositorio.dueno_registro(id_pago) or usuario_id
-    return {"tipos": TIPOS, "categorias": repositorio.categorias(dueno), "registro": registro,
+    return {"tipos": TIPOS, "categorias": repositorio.categorias(usuario_id), "registro": registro,
             "hoy": finanzas.hoy().isoformat(), "grupos": GRUPOS}
 
 
@@ -130,28 +121,22 @@ def crear(usuario_id: int, tipo: str, monto: str, fecha: str, categoria_id, conc
     return _con_presupuesto("Registro guardado", usuario_id, _categoria(categoria_id), dia)
 
 
-def actualizar(usuario_id: int, es_admin: bool, id_pago: int, tipo: str, monto: str, fecha: str,
+def actualizar(usuario_id: int, id_pago: int, tipo: str, monto: str, fecha: str,
                categoria_id, concepto: str) -> str:
     valor, dia, concepto = _validar(tipo, monto, fecha, concepto)
     categoria = _categoria(categoria_id)
     try:
-        if es_admin:
-            filas = 1 if repositorio.actualizar_registro_admin(
-                id_pago, tipo, valor, dia, concepto, categoria, usuario_id) else 0
-        else:
-            filas = repositorio.actualizar_registro(id_pago, tipo, valor, dia, concepto, categoria, usuario_id)
+        filas = repositorio.actualizar_registro(id_pago, tipo, valor, dia, concepto, categoria, usuario_id)
     except oracledb.DatabaseError:
         raise ErrorServicio(CATEGORIA_INVALIDA) from None
     if filas == 0:
         raise ErrorServicio("No se pudo modificar: este registro no te pertenece.")
-    # El admin puede editar registros ajenos: el presupuesto que se muestra es solo el propio.
-    if es_admin:
-        return f"Registro #{id_pago} actualizado"
     return _con_presupuesto(f"Registro #{id_pago} actualizado", usuario_id, categoria, dia)
 
 
 def eliminar(usuario_id: int, es_admin: bool, id_pago: int) -> str:
     if not es_admin:
         raise ErrorServicio("Solo un administrador puede eliminar registros.")
-    repositorio.eliminar_pago(id_pago, usuario_id)
+    if not repositorio.eliminar_pago(id_pago, usuario_id):
+        raise ErrorServicio("No se pudo eliminar: este registro no te pertenece.")
     return f"Registro #{id_pago} eliminado"

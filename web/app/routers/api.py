@@ -256,21 +256,23 @@ def _json_registro(r: dict) -> dict:
 def consultar_registros(request: Request, usuario: UsuarioActual = Depends(exigir_login)):
     filtros = registros.parsear_filtros(**{k: request.query_params.get(k) for k in (
         "tipo", "concepto", "monto_min", "monto_max", "fecha_desde", "fecha_hasta", "categoria")})
-    resultado = registros.consultar(usuario.usuario_id, usuario.es_admin, filtros)
+    resultado = registros.consultar(usuario.usuario_id, filtros)
     return {**resultado, "registros": [_json_registro(r) for r in resultado["registros"]],
-            "tipos": registros.TIPOS, "admin": usuario.es_admin}
+            "tipos": registros.TIPOS,
+            # Siempre False: nadie ve registros ajenos (lo leen las versiones de escritorio ya instaladas).
+            "admin": False}
 
 
 @router.get("/registros/exportar.csv")
 def exportar_csv(request: Request, usuario: UsuarioActual = Depends(exigir_login)):
     filtros = registros.parsear_filtros(**{k: request.query_params.get(k) for k in (
         "tipo", "concepto", "monto_min", "monto_max", "fecha_desde", "fecha_hasta")})
-    return Response(registros.csv_texto(usuario.usuario_id, usuario.es_admin, filtros), media_type="text/csv")
+    return Response(registros.csv_texto(usuario.usuario_id, filtros), media_type="text/csv")
 
 
 @router.get("/registros/formulario")
 def formulario(id: int | None = None, usuario: UsuarioActual = Depends(exigir_login)):
-    datos = registros.formulario(usuario.usuario_id, usuario.es_admin, id)
+    datos = registros.formulario(usuario.usuario_id, id)
     if datos["registro"]:
         datos["registro"] = _json_registro(datos["registro"])
     return datos
@@ -284,7 +286,7 @@ def crear_registro(datos: dict = Body(...), usuario: UsuarioActual = Depends(exi
 
 @router.put("/registros/{id_pago}")
 def actualizar_registro(id_pago: int, datos: dict = Body(...), usuario: UsuarioActual = Depends(exigir_login)):
-    return {"mensaje": registros.actualizar(usuario.usuario_id, usuario.es_admin, id_pago, _texto(datos, "tipo"),
+    return {"mensaje": registros.actualizar(usuario.usuario_id, id_pago, _texto(datos, "tipo"),
                                             _texto(datos, "monto"), _texto(datos, "fecha"), datos.get("categoria_id"),
                                             _texto(datos, "concepto"))}
 
