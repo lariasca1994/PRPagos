@@ -1,0 +1,11 @@
+# Solo se sube lo que necesita la web. La billetera de Oracle NUNCA se sube: va en ORACLE_WALLET_B64.
+wallet/
+escritorio/
+sql/
+docs/
+web/.venv/
+web/tests/
+**/__pycache__/
+web/*.json
+web/*.py
+web/salida.txt

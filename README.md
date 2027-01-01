@@ -1,7 +1,7 @@
 # Simulador de pagos (PRPagos)
 
 <p>
-  <a href="https://prpagos-web-1087929107584.us-east4.run.app"><img src="docs/demo-badge.svg" alt="Abrir la demo en vivo" height="32"></a>
+  <a href="https://prpagos.vercel.app"><img src="docs/demo-badge.svg" alt="Abrir la demo en vivo" height="32"></a>
   <a href="https://frontend-nine-topaz-99.vercel.app"><img src="https://portafolio-status.onrender.com/api/status/prpagos/badge.svg" alt="Estado en vivo del proyecto" height="32"></a>
   <a href="https://d4i3vsgw7xwmh.cloudfront.net"><img src="https://portafolio-status.onrender.com/api/status/prpagos/qa-badge.svg" alt="Fecha y resultado de la última prueba E2E" height="32"></a>
 </p>
@@ -40,7 +40,7 @@ datos viven en el servidor web, y las dos interfaces los muestran.
   **PRPagos.exe** con Java incluido y actualización automática. No guarda datos ni claves: todo lo
   pide al servidor.
 
-**Cómo probarlo:** entra a la [demo web](https://prpagos-web-1087929107584.us-east4.run.app) y crea
+**Cómo probarlo:** entra a la [demo web](https://prpagos.vercel.app) y crea
 tu cuenta, o descarga la [aplicación de escritorio](https://github.com/lariasca1994/PRPagos/releases/latest).
 
 ## 2. Funcionalidades

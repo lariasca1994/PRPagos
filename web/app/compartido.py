@@ -5,8 +5,8 @@ Una sola fuente para las dos versiones: los mismos números y los mismos
 correos.
 
 La carpeta se busca hacia arriba desde este archivo: en el repositorio está
-en la raíz (web/app/ -> ../../compartido) y en la imagen de Cloud Run el
-Dockerfile la copia a /app/compartido.
+en la raíz (web/app/ -> ../../compartido) y en Vercel se empaqueta junto a la
+función (vercel.json, includeFiles).
 """
 import html
 import re

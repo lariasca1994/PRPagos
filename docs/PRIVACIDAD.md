@@ -24,7 +24,7 @@ herramientas de analítica o seguimiento.
 
 - Los datos de la cuenta y del presupuesto se guardan en la base de datos del servicio en la nube
   (Oracle Autonomous Database), con conexión cifrada.
-- La aplicación web corre en Google Cloud Run. Los correos se envían con Brevo.
+- La aplicación web corre en Vercel. Los correos se envían con Brevo.
 - En tu navegador solo queda la cookie de la sesión (firmada e invisible para JavaScript) y tu
   preferencia de tema claro u oscuro.
 - En tu equipo con Windows, la aplicación de escritorio guarda solo tu preferencia de tema, la

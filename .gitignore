@@ -71,3 +71,6 @@ web/salida.txt
 CHANGELOG-migracion.md
 docs/CHANGELOG.md
 docs/STORE.md
+
+.vercel
+.env.local
