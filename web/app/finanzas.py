@@ -5,7 +5,7 @@ escritorio/src/main/java/com/prpagos/finanzas/Finanzas.java: si se cambia
 una regla aquí, hay que cambiarla allá.
 
 Las fechas de los resúmenes se calculan en hora de Colombia (UTC-5, sin
-horario de verano), para que el "hoy" sea el mismo en Cloud Run (UTC) y en
+horario de verano), para que el "hoy" sea el mismo en el servidor (UTC) y en
 el escritorio.
 """
 from dataclasses import dataclass

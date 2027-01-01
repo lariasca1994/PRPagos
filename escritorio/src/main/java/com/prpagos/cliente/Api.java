@@ -30,7 +30,7 @@ import com.google.gson.JsonParser;
 public final class Api {
 
     /** Dirección de producción; -Dprpagos.url o la variable PRPAGOS_URL la cambian (pruebas locales). */
-    private static final String URL_POR_DEFECTO = "https://prpagos-web-1087929107584.us-east4.run.app";
+    private static final String URL_POR_DEFECTO = "https://prpagos.vercel.app";
 
     /**
      * Archivo del repositorio con la dirección vigente del servidor. Si la web

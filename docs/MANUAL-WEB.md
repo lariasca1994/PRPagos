@@ -10,7 +10,7 @@
 | **Documento** | Manual de usuario |
 | **Versión** | 2.0 · noviembre de 2026 |
 | **Dirigido a** | Personas que quieren llevar su presupuesto personal |
-| **Dirección** | [Simulador de pagos](https://prpagos-web-1087929107584.us-east4.run.app) |
+| **Dirección** | [Simulador de pagos](https://prpagos.vercel.app) |
 | **Autor** | Luis F. A. |
 
 La aplicación de Windows tiene su propio manual: [MANUAL-ESCRITORIO.md](MANUAL-ESCRITORIO.md). Las

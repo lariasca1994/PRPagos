@@ -19,7 +19,7 @@ import oracledb
 
 from .config import settings
 
-# Cloud Run atiende varias peticiones a la vez en hilos; con 4 conexiones
+# La función atiende varias peticiones a la vez en hilos; con 4 conexiones
 # alcanza y no se acerca al límite de sesiones de la base gratuita.
 POOL_MIN = 1
 POOL_MAX = 4
